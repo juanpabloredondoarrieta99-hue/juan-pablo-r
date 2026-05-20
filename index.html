@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BM STUDIO — Sistema de Presupuestos de Obra Profesional</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs/4.4.1/chart.umd.js"></script>
+    <style>
+        :root {
+            --primary: #2b2927;
+            --primary-light: #423e3b;
+            --accent: #bfa181;
+            --accent-hover: #a38566;
+            --bg-beige-light: #f7f4ef;
+            --bg-beige-dark: #ebdcc9;
+            --bg-card: #ffffff;
+            --text-dark: #1f1e1d;
+            --text-light: #706b64;
+            --border: #dfdacb;
+            --shadow: 0 8px 24px rgba(43, 41, 39, 0.04);
+            --radius: 12px;
+            --transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--bg-beige-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding-bottom: 0;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'DM Serif Display', serif;
+            color: var(--primary);
+            font-weight: 400;
+        }
+
+        /* Header con Branding BM STUDIO */
+        header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 25px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 15px;
+        }
+
+        .brand-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* SVG Vectorizado exacto de BM STUDIO */
+        .logo-svg {
+            width: 190px;
+            height: auto;
+        }
+
+        header h1 {
+            font-size: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--primary);
+        }
+
+        header p {
+            color: var(--text-light);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 10px;
+            width: 100%;
+            justify-content: space-between;
+            max-width: 1200px;
+        }
+
+        .api-key-container {
+            display: flex;
+            align-items: center;
+            background: var(--bg-beige-light);
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .api-key-container label {
+            font-size: 11px;
+            margin-right: 8px;
+            color: var(--text-light);
+            font-weight: bold;
+        }
+
+        .api-key-container input {
+            background: transparent;
+            border: none;
+            color: var(--text-dark);
+            font-size: 12px;
+            width: 140px;
+            outline: none;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-accent {
+            background-color: var(--accent);
+            color: white;
+        }
+        .btn-accent:hover {
+            background-color: var(--primary);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dark);
+        }
+        .btn-secondary:hover {
+            background-color: var(--bg-beige-dark);
+        }
+
+        .btn-danger {
+            background-color: #8c3f3f;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #6e2f2f;
+        }
+
+        /* Navegación y Menú Beige de entrada */
+        nav.sticky-nav {
+            position: sticky;
+            top: 0;
+            background-color: var(--primary);
+            z-index: 1000;
+            display: flex;
+            overflow-x: auto;
+            white-space: nowrap;
+            box-shadow: var(--shadow);
+            scrollbar-width: none;
+            padding: 0 20px;
+        }
+
+        nav.sticky-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        nav.sticky-nav button {
+            background: none;
+            border: none;
+            color: #d1cbc4;
+            padding: 16px 22px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 3px solid transparent;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        nav.sticky-nav button:hover {
+            color: white;
+            background-color: rgba(255,255,255,0.03);
+        }
+
+        nav.sticky-nav button.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            background-color: rgba(255,255,255,0.05);
+            font-weight: 600;
+        }
+
+        /* Animaciones fluidas entre Pestañas */
+        .container {
+            max-width: 1300px;
+            margin: 40px auto;
+            padding: 0 25px;
+            min-height: 60vh;
+        }
+
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1), transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 35px;
+            box-shadow: var(--shadow);
+            margin-bottom: 35px;
+            border: 1px solid var(--border);
+        }
+
+        .card h2 {
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+            font-size: 24px;
+            letter-spacing: -0.5px;
+        }
+
+        /* Formularios Estilizados */
+        .grid-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input, select, textarea {
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--text-dark);
+            background-color: #faf9f6;
+            transition: var(--transition);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(191, 161, 129, 0.2);
+        }
+
+        /* Tablas */
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: var(--bg-beige-light);
+            color: var(--primary);
+            padding: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            background-color: #ffffff;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #faf9f7;
+        }
+
+        .table-total-row td {
+            background-color: var(--bg-beige-light) !important;
+            font-weight: bold;
+            color: var(--primary);
+            border-top: 2px solid var(--accent);
+            font-size: 15px;
+        }
+
+        .td-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .table-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            padding: 6px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .table-btn:hover {
+            background-color: var(--bg-beige-dark);
+        }
+
+        /* Módulo de Historial de Presupuestos Anteriores */
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 25px;
+            margin-top: 15px;
+        }
+
+        .history-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .history-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 12px 30px rgba(191, 161, 129, 0.15);
+        }
+
+        .history-card h3 {
+            font-size: 18px;
+            color: var(--primary);
+            border-bottom: 1px solid var(--bg-beige-light);
+            padding-bottom: 8px;
+        }
+
+        .history-meta {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .history-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--accent-hover);
+            font-family: 'DM Serif Display', serif;
+            margin: 5px 0;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        /* Indicadores de Resumen */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 35px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--accent);
+        }
+
+        .metric-card.highlight {
+            border-top-color: var(--primary);
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .metric-card.highlight h3, .metric-card.highlight .metric-value {
+            color: white;
+        }
+
+        .metric-card h3 {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: 26px;
+            font-weight: 400;
+            color: var(--primary);
+            font-family: 'DM Serif Display', serif;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+            width: 100%;
+        }
+
+        .gantt-scroll {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent);
+            padding: 12px 20px;
+            background-color: var(--bg-beige-light);
+            margin: 25px 0;
+            font-size: 14px;
+            color: var(--text-light);
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Toast notifications */
+        #toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 10000;
+        }
+
+        .toast {
+            background-color: var(--primary);
+            color: white;
+            padding: 14px 26px;
+            border-radius: 6px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            margin-top: 12px;
+            font-size: 13px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(120%); }
+            to { transform: translateX(0); }
+        }
+
+        /* Footer Técnico y de Redes Sociales */
+        footer {
+            background-color: var(--primary);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+            margin-top: 60px;
+            border-top: 4px solid var(--accent);
+        }
+
+        .footer-social {
+            margin-bottom: 25px;
+        }
+
+        .footer-social a {
+            color: white;
+            text-decoration: none;
+            font-family: 'DM Serif Display', serif;
+            font-size: 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+        }
+
+        .footer-social a:hover {
+            color: var(--accent);
+        }
+
+        .footer-social svg {
+            width: 28px;
+            height: 28px;
+            fill: currentColor;
+        }
+
+        footer p.copyright {
+            font-size: 12px;
+            color: #a39e97;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        /* Impresión */
+        #report-preview {
+            background: white;
+            padding: 50px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            max-width: 1000px;
+            margin: 20px auto;
+        }
+
+        @media print {
+            body { background: white; color: black; padding: 0; }
+            header, nav.sticky-nav, .btn, .table-btn, .no-print, #toast-container, .header-actions, footer { display: none !important; }
+            .container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            .tab-content { display: none !important; }
+            #tab-informe { display: block !important; }
+            #report-preview { border: none !important; padding: 0 !important; box-shadow: none !important; max-width: 100% !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-container">
+            <svg class="logo-svg" viewBox="0 0 450 160" xmlns="http://www.w3.org/2000/svg">
+                <line x1="20" y1="105" x2="430" y2="105" stroke="#1f1e1d" stroke-width="2"/>
+                <text x="50" y="93" font-family="'DM Serif Display', serif" font-size="75" fill="#1f1e1d" letter-spacing="-2">B</text>
+                <text x="102" y="93" font-family="'DM Serif Display', serif" font-size="55" fill="#1f1e1d" letter-spacing="-2">m</text>
+                <polygon points="260,20 320,40 320,105 260,105" fill="#1f1e1d"/>
+                <polygon points="200,85 255,70 255,105 200,105" fill="none" stroke="#1f1e1d" stroke-width="1.5"/>
+                <line x1="335" y1="45" x2="335" y2="105" stroke="#1f1e1d" stroke-width="1.5"/>
+                <line x1="345" y1="55" x2="345" y2="105" stroke="#1f1e1d" stroke-width="1.5"/>
+                <line x1="355" y1="55" x2="355" y2="105" stroke="#1f1e1d" stroke-width="1.5"/>
+                <text x="25" y="142" font-family="'DM Sans', sans-serif" font-weight="900" font-size="44" fill="#1f1e1d" letter-spacing="16">STUDIO</text>
+            </svg>
+            <p>Presupuesto de Obra Profesional — Barranquilla (Vigencia 2026)</p>
+        </div>
+        <div class="header-actions">
+            <div class="api-key-container">
+                <label for="anthropic-key">Anthropic API Key:</label>
+                <input type="password" id="anthropic-key" placeholder="sk-ant-..." />
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-accent" onclick="saveCurrentToHistory()">💾 Guardar en Historial</button>
+                <button class="btn" onclick="saveData(true)">Actualizar Sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="sticky-nav">
+        <button class="nav-tab active" onclick="switchTab('tab-caratula', this)">Carátula</button>
+        <button class="nav-tab" onclick="switchTab('tab-anteproyecto', this)">Estudios Previos</button>
+        <button class="nav-tab" onclick="switchTab('tab-computos', this)">Cómputos e IA</button>
+        <button class="nav-tab" onclick="switchTab('tab-capitulos', this)">Costos Directos</button>
+        <button class="nav-tab" onclick="switchTab('tab-indirectos', this)">Costos Indirectos (AIU)</button>
+        <button class="nav-tab" onclick="switchTab('tab-resumen', this)">Resumen General</button>
+        <button class="nav-tab" onclick="switchTab('tab-graficas', this); renderCharts();">Gráficas</button>
+        <button class="nav-tab" onclick="switchTab('tab-cronograma', this); renderCronograma();">Cronograma</button>
+        <button class="nav-tab" onclick="switchTab('tab-historial', this); renderHistoryTab();">Historial Guardados</button>
+        <button class="nav-tab" onclick="switchTab('tab-informe', this)">Informe PDF</button>
+    </nav>
+
+    <div class="container">
+        
+        <div id="tab-caratula" class="tab-content active">
+            <div class="card">
+                <h2>Datos Generales del Proyecto</h2>
+                <div class="grid-form">
+                    <div class="form-group">
+                        <label>Nombre del Proyecto</label>
+                        <input type="text" id="p-nombre" value="Edificio Miramar Premium">
+                    </div>
+                    <div class="form-group">
+                        <label>Propietario / Cliente</label>
+                        <input type="text" id="p-propietario" value="BM Studio Desarrollos">
+                    </div>
+                    <div class="form-group">
+                        <label>Profesional Presupuestador</label>
+                        <input type="text" id="p-presupuestador" value="Equipo de Ingeniería BM">
+                    </div>
+                    <div class="form-group">
+                        <label>Matrícula Profesional</label>
+                        <input type="text" id="p-matricula" value="ATL-2026-BM">
+                    </div>
+                    <div class="form-group">
+                        <label>Ciudad</label>
+                        <input type="text" id="p-ciudad" value="Barranquilla" readonly style="background-color: #ededed;">
+                    </div>
+                    <div class="form-group">
+                        <label>Dirección de la Obra</label>
+                        <input type="text" id="p-direccion" value="Calle 98 # 42F - 20">
+                    </div>
+                    <div class="form-group">
+                        <label>Barrio / Sector</label>
+                        <input type="text" id="p-barrio" value="Miramar">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha de Elaboración</label>
+                        <input type="date" id="p-fecha" value="2026-05-19">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha Corte de Precios</label>
+                        <input type="date" id="p-fecha-corte" value="2026-05-01">
+                    </div>
+                    <div class="form-group">
+                        <label>Área Construida (m²)</label>
+                        <input type="number" id="p-area-const" value="580" onchange="recalculateAll()">
+                    </div>
+                    <div class="form-group">
+                        <label>Área Lote (m²)</label>
+                        <input type="number" id="p-area-lote" value="350">
+                    </div>
+                    <div class="form-group">
+                        <label>Número de Pisos</label>
+                        <input type="number" id="p-pisos" value="4">
+                    </div>
+                    <div class="form-group">
+                        <label>Uso del Proyecto</label>
+                        <select id="p-uso">
+                            <option value="Residencial Unifamiliar">Residencial Unifamiliar</option>
+                            <option value="Residencial Multifamiliar" selected>Residencial Multifamiliar</option>
+                            <option value="Comercial">Comercial</option>
+                            <option value="Institucional">Institucional</option>
+                            <option value="Mixto">Mixto</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Sistema Constructivo</label>
+                        <input type="text" id="p-sistema" value="Sistema de pórticos estructurales">
+                    </div>
+                    <div class="form-group">
+                        <label>Normativa Aplicable</label>
+                        <input type="text" id="p-norma" value="NSR-10 / POT Distrital">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Descripción General del Proyecto</label>
+                        <textarea id="p-descripcion" rows="3">Proyecto residencial premium diseñado por BM Studio con altos estándares espaciales, optimización térmica estructural y gestión completa de residuos RCD.</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-anteproyecto" class="tab-content">
+            <div class="card">
+                <h2>Estudios y Diseños Previos</h2>
+                <blockquote>
+                    Valores de consultoría externa. Se calculan como referencia y son <strong>independientes</strong> al costo directo, sin afectar el AIU.
+                </blockquote>
+                <div class="table-responsive">
+                    <table id="table-anteproyecto">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Estudio / Servicio</th>
+                                <th>Responsable</th>
+                                <th>Unidad</th>
+                                <th>Cantidad</th>
+                                <th>Valor Unitario ($)</th>
+                                <th>Total ($)</th>
+                                <th class="no-print">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-secondary" onclick="addAnteproyectoRow()">＋ Agregar Fila</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-computos" class="tab-content">
+            <div class="card">
+                <h2>Cómputos Métricos y Precios IA (2026)</h2>
+                <div class="table-responsive">
+                    <table id="table-computos">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Descripción / Material</th>
+                                <th>Unidad</th>
+                                <th>Cantidad</th>
+                                <th>Desperdicio %</th>
+                                <th>Precio Unitario ($)</th>
+                                <th>Total ($)</th>
+                                <th class="no-print">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-secondary" onclick="addComputoRow()">＋ Agregar Ítem</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-capitulos" class="tab-content">
+            <div class="card">
+                <h2>Costos Directos por Capítulos</h2>
+                <div class="table-responsive">
+                    <table id="table-capitulos">
+                        <thead>
+                            <tr>
+                                <th>N°</th>
+                                <th>Capítulo de Obra</th>
+                                <th>Valor Consolidado ($)</th>
+                                <th>% Relativo</th>
+                                <th class="no-print">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-secondary" onclick="addCapituloRow()">＋ Agregar Capítulo</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-indirectos" class="tab-content">
+            <div class="card">
+                <h2>Esquema Global de Indirectos (AIU & IVA)</h2>
+                <div class="grid-form" style="margin-bottom: 40px;">
+                    <div class="form-group" style="border: 1px solid var(--border); padding: 15px; border-radius: 8px;">
+                        <label>A — Administración (%)</label>
+                        <input type="number" step="0.1" id="aiu-a-pct" value="12" onchange="recalculateAll()">
+                        <div id="aiu-a-val" style="font-size: 16px; font-weight: 700; margin-top: 5px; color: var(--accent-hover);">$ 0</div>
+                    </div>
+                    <div class="form-group" style="border: 1px solid var(--border); padding: 15px; border-radius: 8px;">
+                        <label>I — Imprevistos (%)</label>
+                        <input type="number" step="0.1" id="aiu-i-pct" value="5" onchange="recalculateAll()">
+                        <div id="aiu-i-val" style="font-size: 16px; font-weight: 700; margin-top: 5px; color: var(--accent-hover);">$ 0</div>
+                    </div>
+                    <div class="form-group" style="border: 1px solid var(--border); padding: 15px; border-radius: 8px;">
+                        <label>U — Utilidad (%)</label>
+                        <input type="number" step="0.1" id="aiu-u-pct" value="8" onchange="recalculateAll()">
+                        <div id="aiu-u-val" style="font-size: 16px; font-weight: 700; margin-top: 5px; color: var(--accent-hover);">$ 0</div>
+                    </div>
+                    <div class="form-group" style="border: 1px solid var(--accent); padding: 15px; border-radius: 8px;">
+                        <label>IVA sobre Utilidad (19%)</label>
+                        <input type="text" readonly value="Liquidación Obligatoria" style="background: var(--bg-beige-light);">
+                        <div id="aiu-iva-val" style="font-size: 16px; font-weight: 700; margin-top: 5px; color: var(--primary);">$ 0</div>
+                    </div>
+                </div>
+
+                <h2>Sustentación de Personal Técnico de Campo</h2>
+                <div class="table-responsive">
+                    <table id="table-admin-det">
+                        <thead>
+                            <tr>
+                                <th>Rubro</th>
+                                <th>Descripción Técnico-Operativa</th>
+                                <th>Valor Mensual ($)</th>
+                                <th>Meses</th>
+                                <th>Total ($)</th>
+                                <th class="no-print">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-secondary" onclick="addAdminDetRow()">＋ Agregar Personal</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-resumen" class="tab-content">
+            <div class="summary-cards">
+                <div class="metric-card">
+                    <h3>Costos Directos</h3>
+                    <div class="metric-value" id="card-cd">$ 0</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Administración (A)</h3>
+                    <div class="metric-value" id="card-a">$ 0</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Imprevistos (I)</h3>
+                    <div class="metric-value" id="card-i">$ 0</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Utilidad + IVA</h3>
+                    <div class="metric-value" id="card-u-iva">$ 0</div>
+                </div>
+                <div class="metric-card highlight">
+                    <h3>Presupuesto Total Obra</h3>
+                    <div class="metric-value" id="card-total-obra">$ 0</div>
+                </div>
+            </div>
+
+            <div class="grid-form">
+                <div class="card" style="margin-bottom: 0;">
+                    <h2>Desglose de Estructura Financiera</h2>
+                    <div class="table-responsive">
+                        <table id="table-resumen-proporciones">
+                            <thead>
+                                <tr><th>Componente</th><th>Valor ($)</th><th>Porcentaje</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card" style="margin-bottom: 0;">
+                    <h2>Análisis por Metro Cuadrado</h2>
+                    <div id="indicadores-area-container" style="display: flex; flex-direction: column; gap: 15px; justify-content: center; height: 75%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-graficas" class="tab-content">
+            <div class="card">
+                <h2>Gráficas Analíticas del Proyecto</h2>
+                <div class="charts-grid">
+                    <div class="card"><div class="chart-container"><canvas id="chart-capitulos"></canvas></div></div>
+                    <div class="card"><div class="chart-container"><canvas id="chart-composicion"></canvas></div></div>
+                    <div class="card"><div class="chart-container"><canvas id="chart-aiu"></canvas></div></div>
+                    <div class="card"><div class="chart-container"><canvas id="chart-curvas"></canvas></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-cronograma" class="tab-content">
+            <div class="card">
+                <h2>Flujo de Inversión Mensualizado y Gantt</h2>
+                <div class="grid-form" style="margin-bottom: 25px;">
+                    <div class="form-group">
+                        <label>Duración Estimada (Meses)</label>
+                        <input type="number" id="c-duracion" value="10" min="1" onchange="recalculateAll(); renderCronograma();">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha de Inicio</label>
+                        <input type="date" id="c-inicio" value="2026-06-01" onchange="renderCronograma();">
+                    </div>
+                </div>
+                <div class="gantt-scroll">
+                    <table class="gantt-table" id="gantt-table-view" style="width:100%; border: 1px solid var(--border);"></table>
+                </div>
+                <div class="table-responsive" style="margin-top: 30px;">
+                    <table id="table-flujo-caja"></table>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-historial" class="tab-content">
+            <div class="card">
+                <h2>Presupuestos Archivados en el Sistema</h2>
+                <p style="font-size: 14px; color: var(--text-light); margin-bottom: 20px;">
+                    Aquí puedes almacenar diferentes versiones del presupuesto actual para recuperarlas en cualquier momento durante tu sesión de trabajo.
+                </p>
+                <div class="history-grid" id="history-cards-container">
+                    </div>
+            </div>
+        </div>
+
+        <div id="tab-informe" class="tab-content">
+            <div class="card no-print">
+                <h2>Compilación de Informe Ejecutivo</h2>
+                <div style="display: flex; gap: 15px;">
+                    <button class="btn btn-accent" onclick="buildReport()">Generar Vista Previa</button>
+                    <button class="btn" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+                </div>
+            </div>
+            <div id="report-preview">
+                <p style="text-align: center; color: var(--text-light);">Haga clic en Generar Vista Previa para compilar el documento.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <div class="footer-social">
+            <a href="https://instagram.com/bm_studios360" target="_blank">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+                </svg>
+                @bm_studios360
+            </a>
+        </div>
+        <p font-family="'DM Sans'">BM STUDIO — Arquitectura & Ingeniería Especializada</p>
+        <p class="copyright">© 2026 Todos los derechos reservados.</p>
+    </footer>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // --- BASE DE DATOS INICIAL ---
+        let anteproyectoData = [
+            { id: 1, servicio: "Levantamiento topográfico", responsable: "Ing. Topógrafo Especializado", unidad: "Global", cantidad: 1, precio: 2500000 },
+            { id: 2, servicio: "Estudio de suelos y geotecnia", responsable: "Geolabs Caribe", unidad: "Global", cantidad: 1, precio: 4200000 },
+            { id: 3, servicio: "Diseño arquitectónico BM Studio", responsable: "BM Studio S.A.S.", unidad: "m²", cantidad: 580, precio: 40000 },
+            { id: 4, servicio: "Diseño estructural (NSR-10)", responsable: "Ing. Calculista Asociado", unidad: "Global", cantidad: 1, precio: 7000000 },
+            { id: 5, servicio: "Licencia de construcción", responsable: "Curaduría Urbana", unidad: "Global", cantidad: 1, precio: 6000000 }
+        ];
+
+        let computosData = [
+            { id: 1, codigo: "CON-01", descripcion: "Concreto premezclado 3000 PSI", unidad: "m³", cantidad: 45, desperdicio: 5, precio: 510000 },
+            { id: 2, codigo: "ACE-01", descripcion: "Acero de refuerzo figurado de 60000 PSI", unidad: "kg", cantidad: 5100, desperdicio: 7, precio: 5900 },
+            { id: 3, codigo: "MAM-01", descripcion: "Bloque de arcilla de cerramiento n° 4", unidad: "Unid", cantidad: 9800, desperdicio: 10, precio: 1700 }
+        ];
+
+        let capitulosData = [
+            { id: 1, num: "01", nombre: "Preliminares y descapote", valor: 16000000 },
+            { id: 2, num: "02", nombre: "Movimiento de tierras / excavaciones", valor: 25000000 },
+            { id: 3, num: "03", nombre: "Cimentación", valor: 62000000 },
+            { id: 4, num: "04", nombre: "Estructura (concreto, acero)", valor: 145000000 },
+            { id: 5, num: "05", nombre: "Mampostería de cerramiento", valor: 48000000 },
+            { id: 6, num: "06", nombre: "Cubierta e impermeabilizaciones", valor: 32000000 },
+            { id: 7, num: "07", nombre: "Instalaciones hidrosanitarias", valor: 35000000 },
+            { id: 8, num: "08", nombre: "Instalaciones eléctricas y voz/datos", valor: 42000000 },
+            { id: 9, num: "09", nombre: "Instalaciones especiales (gas, HVAC)", valor: 22000000 },
+            { id: 10, num: "10", nombre: "Acabados en pisos", valor: 45000000 },
+            { id: 11, num: "11", nombre: "Acabados en muros y cielos rasos", valor: 38000000 },
+            { id: 12, num: "12", nombre: "Carpintería de madera", valor: 31000000 },
+            { id: 13, num: "13", nombre: "Carpintería metálica y vidriería", valor: 28000000 },
+            { id: 14, num: "14", nombre: "Aparatos sanitarios y griferías", valor: 18000000 },
+            { id: 15, num: "15", nombre: "Obras exteriores y urbanismo", valor: 22000000 },
+            { id: 16, num: "16", nombre: "Gestión ambiental y manejo de RCD", valor: 9500000 }
+        ];
+
+        let adminDetData = [
+            { id: 1, rubro: "Director Técnico", descripcion: "Ingeniero especialista", valorMes: 5000000, meses: 10 },
+            { id: 2, rubro: "Residente de obra", descripcion: "Control e ingeniería en sitio", valorMes: 4000000, meses: 10 },
+            { id: 3, rubro: "Maestro general", descripcion: "Coordinador de obra", valorMes: 2800000, meses: 10 }
+        ];
+
+        let savedBudgetsHistory = [];
+
+        let chart1=null, chart2=null, chart3=null, chart4=null;
+
+        const formatter = new Intl.NumberFormat('es-CO', {
+            style: 'currency', currency: 'COP', minimumFractionDigits: 0, maximumFractionDigits: 0
+        });
+
+        // NAVEGACIÓN Y CAMBIO DE PESTAÑAS CON ANIMACIÓN
+        function switchTab(tabId, buttonElement) {
+            const currentTab = document.querySelector('.tab-content.active');
+            if (currentTab) {
+                currentTab.style.opacity = '0';
+                currentTab.style.transform = 'translateY(12px)';
+                setTimeout(() => {
+                    currentTab.classList.remove('active');
+                    activateNewTab(tabId, buttonElement);
+                }, 200);
+            } else {
+                activateNewTab(tabId, buttonElement);
+            }
+        }
+
+        function activateNewTab(tabId, buttonElement) {
+            const nextTab = document.getElementById(tabId);
+            document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
+            buttonElement.classList.add('active');
+            
+            nextTab.classList.add('active');
+            setTimeout(() => {
+                nextTab.style.opacity = '1';
+                nextTab.style.transform = 'translateY(0)';
+            }, 50);
+            window.scrollTo(0, 0);
+        }
+
+        window.onload = function() {
+            if(sessionStorage.getItem('bm_history_list')) {
+                savedBudgetsHistory = JSON.parse(sessionStorage.getItem('bm_history_list'));
+            }
+            if(sessionStorage.getItem('presupuesto_data_saved')) {
+                loadFromStorage();
+            } else {
+                recalculateAll();
+            }
+            renderAnteproyectoTable();
+            renderComputosTable();
+            renderCapitulosTable();
+            renderAdminDetTable();
+        };
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3500);
+        }
+
+        function saveData(explicit = false) {
+            const dataToSave = getCurrentStateData();
+            sessionStorage.setItem('presupuesto_data_saved', JSON.stringify(dataToSave));
+            if(explicit) showToast("Actualizado en la memoria temporal de trabajo.");
+        }
+
+        function getCurrentStateData() {
+            return {
+                meta: {
+                    nombre: document.getElementById('p-nombre').value,
+                    propietario: document.getElementById('p-propietario').value,
+                    presupuestador: document.getElementById('p-presupuestador').value,
+                    matricula: document.getElementById('p-matricula').value,
+                    direccion: document.getElementById('p-direccion').value,
+                    barrio: document.getElementById('p-barrio').value,
+                    fecha: document.getElementById('p-fecha').value,
+                    fechaCorte: document.getElementById('p-fecha-corte').value,
+                    areaConst: document.getElementById('p-area-const').value,
+                    areaLote: document.getElementById('p-area-lote').value,
+                    pisos: document.getElementById('p-pisos').value,
+                    uso: document.getElementById('p-uso').value,
+                    sistema: document.getElementById('p-sistema').value,
+                    norma: document.getElementById('p-norma').value,
+                    descripcion: document.getElementById('p-descripcion').value,
+                    aiu_a: document.getElementById('aiu-a-pct').value,
+                    aiu_i: document.getElementById('aiu-i-pct').value,
+                    aiu_u: document.getElementById('aiu-u-pct').value,
+                    c_duracion: document.getElementById('c-duracion').value,
+                    c_inicio: document.getElementById('c-inicio').value
+                },
+                anteproyecto: anteproyectoData,
+                computos: computosData,
+                capitulos: capitulosData,
+                adminDet: adminDetData
+            };
+        }
+
+        function loadFromStorage() {
+            const raw = JSON.parse(sessionStorage.getItem('presupuesto_data_saved'));
+            if(!raw) return;
+            applyDataState(raw);
+        }
+
+        function applyDataState(raw) {
+            document.getElementById('p-nombre').value = raw.meta.nombre || '';
+            document.getElementById('p-propietario').value = raw.meta.propietario || '';
+            document.getElementById('p-presupuestador').value = raw.meta.presupuestador || '';
+            document.getElementById('p-matricula').value = raw.meta.matricula || '';
+            document.getElementById('p-direccion').value = raw.meta.direccion || '';
+            document.getElementById('p-barrio').value = raw.meta.barrio || '';
+            document.getElementById('p-fecha').value = raw.meta.fecha || '';
+            document.getElementById('p-fecha-corte').value = raw.meta.fechaCorte || '';
+            document.getElementById('p-area-const').value = raw.meta.areaConst || 0;
+            document.getElementById('p-area-lote').value = raw.meta.areaLote || 0;
+            document.getElementById('p-pisos').value = raw.meta.pisos || 1;
+            document.getElementById('p-uso').value = raw.meta.uso || '';
+            document.getElementById('p-sistema').value = raw.meta.sistema || '';
+            document.getElementById('p-norma').value = raw.meta.norma || '';
+            document.getElementById('p-descripcion').value = raw.meta.descripcion || '';
+            document.getElementById('aiu-a-pct').value = raw.meta.aiu_a || 12;
+            document.getElementById('aiu-i-pct').value = raw.meta.aiu_i || 5;
+            document.getElementById('aiu-u-pct').value = raw.meta.aiu_u || 8;
+            document.getElementById('c-duracion').value = raw.meta.c_duracion || 10;
+            document.getElementById('c-inicio').value = raw.meta.c_inicio || '';
+
+            anteproyectoData = raw.anteproyecto || [];
+            computosData = raw.computos || [];
+            capitulosData = raw.capitulos || [];
+            adminDetData = raw.adminDet || [];
+            
+            recalculateAll();
+            renderAnteproyectoTable();
+            renderComputosTable();
+            renderCapitulosTable();
+            renderAdminDetTable();
+        }
+
+        // --- SISTEMA DEL HISTORIAL DE PRESUPUESTOS ---
+        function saveCurrentToHistory() {
+            const currentState = getCurrentStateData();
+            const totalCostosDirectos = capitulosData.reduce((acc, curr) => acc + curr.valor, 0);
+            const valU = totalCostosDirectos * ((parseFloat(currentState.meta.aiu_u) || 0) / 100);
+            const totalCalculado = totalCostosDirectos * (1 + (parseFloat(currentState.meta.aiu_a) + parseFloat(currentState.meta.aiu_i) + parseFloat(currentState.meta.aiu_u) + (parseFloat(currentState.meta.aiu_u) * 0.19)) / 100);
+
+            const record = {
+                timestampId: Date.now(),
+                nombreProyecto: currentState.meta.nombre || "Sin Título",
+                cliente: currentState.meta.propietario || "Sin Cliente",
+                fecha: currentState.meta.fecha || "2026-05-19",
+                valorTotal: totalCalculado,
+                payload: currentState
+            };
+
+            savedBudgetsHistory.push(record);
+            sessionStorage.setItem('bm_history_list', JSON.stringify(savedBudgetsHistory));
+            showToast(`Presupuesto "${record.nombreProyecto}" archivado en el Historial.`);
+        }
+
+        function renderHistoryTab() {
+            const container = document.getElementById('history-cards-container');
+            container.innerHTML = '';
+
+            if (savedBudgetsHistory.length === 0) {
+                container.innerHTML = `<div style="grid-column: 1/-1; text-align:center; color: var(--text-light); padding: 40px 0;">No hay presupuestos archivados en el historial de esta sesión.</div>`;
+                return;
+            }
+
+            savedBudgetsHistory.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'history-card';
+                card.innerHTML = `
+                    <h3>${item.nombreProyecto}</h3>
+                    <div class="history-meta">
+                        <strong>Cliente:</strong> ${item.cliente}<br>
+                        <strong>Fecha Registro:</strong> ${item.fecha}
+                    </div>
+                    <div class="history-price">${formatter.format(item.valorTotal)}</div>
+                    <div class="history-actions">
+                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size:11px;" onclick="loadHistoryItem(${item.timestampId})">📂 Cargar</button>
+                        <button class="btn btn-danger" style="padding: 6px 12px; font-size:11px;" onclick="deleteHistoryItem(${item.timestampId})">Eliminar</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function loadHistoryItem(id) {
+            const match = savedBudgetsHistory.find(x => x.timestampId === id);
+            if(match) {
+                applyDataState(match.payload);
+                sessionStorage.setItem('presupuesto_data_saved', JSON.stringify(match.payload));
+                showToast(`Se cargó el presupuesto: "${match.nombreProyecto}"`);
+                switchTab('tab-caratula', document.querySelector('.nav-tab'));
+            }
+        }
+
+        function deleteHistoryItem(id) {
+            savedBudgetsHistory = savedBudgetsHistory.filter(x => x.timestampId !== id);
+            sessionStorage.setItem('bm_history_list', JSON.stringify(savedBudgetsHistory));
+            renderHistoryTab();
+            showToast("Registro eliminado.");
+        }
+
+        // --- RENDERIZADORES DE TABLAS ---
+        function renderAnteproyectoTable() {
+            const tbody = document.querySelector('#table-anteproyecto tbody'); tbody.innerHTML = '';
+            let total = 0;
+            anteproyectoData.forEach((row, idx) => {
+                const sub = row.cantidad * row.precio; total += sub;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td><input type="text" value="${row.servicio}" onchange="updateAnteproyecto(${row.id}, 'servicio', this.value)"></td>
+                    <td><input type="text" value="${row.responsable}" onchange="updateAnteproyecto(${row.id}, 'responsable', this.value)"></td>
+                    <td><input type="text" value="${row.unidad}" onchange="updateAnteproyecto(${row.id}, 'unidad', this.value)" style="width:65px;"></td>
+                    <td><input type="number" value="${row.cantidad}" onchange="updateAnteproyecto(${row.id}, 'cantidad', this.value)" style="width:65px;"></td>
+                    <td><input type="number" value="${row.precio}" onchange="updateAnteproyecto(${row.id}, 'precio', this.value)"></td>
+                    <td style="font-weight:600;">${formatter.format(sub)}</td>
+                    <td class="td-actions no-print"><button class="table-btn" onclick="deleteAnteproyectoRow(${row.id})">❌</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            const tTr = document.createElement('tr'); tTr.className = 'table-total-row';
+            tTr.innerHTML = `<td colspan="6" style="text-align:right;">TOTAL DISEÑOS (REF):</td><td colspan="2">${formatter.format(total)}</td>`;
+            tbody.appendChild(tTr);
+        }
+
+        function updateAnteproyecto(id, f, v) {
+            const item = anteproyectoData.find(x => x.id === id);
+            if(item) { item[f] = (f==='cantidad' || f==='precio') ? parseFloat(v) || 0 : v; renderAnteproyectoTable(); saveData(); }
+        }
+
+        function addAnteproyectoRow() {
+            const nid = anteproyectoData.length > 0 ? Math.max(...anteproyectoData.map(o => o.id)) + 1 : 1;
+            anteproyectoData.push({ id: nid, servicio: "Nuevo Diseño", responsable: "Por definir", unidad: "Gl", cantidad: 1, precio: 0 });
+            renderAnteproyectoTable(); saveData();
+        }
+
+        function deleteAnteproyectoRow(id) {
+            anteproyectoData = anteproyectoData.filter(x => x.id !== id); renderAnteproyectoTable(); saveData();
+        }
+
+        function renderComputosTable() {
+            const tbody = document.querySelector('#table-computos tbody'); tbody.innerHTML = '';
+            computosData.forEach((row) => {
+                const totalRow = row.cantidad * row.precio * (1 + (row.desperdicio / 100));
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><input type="text" value="${row.codigo}" onchange="updateComputo(${row.id}, 'codigo', this.value)" style="width:75px;"></td>
+                    <td><input type="text" value="${row.descripcion}" onchange="updateComputo(${row.id}, 'descripcion', this.value)"></td>
+                    <td><input type="text" value="${row.unidad}" onchange="updateComputo(${row.id}, 'unidad', this.value)" style="width:55px;"></td>
+                    <td><input type="number" value="${row.cantidad}" onchange="updateComputo(${row.id}, 'cantidad', this.value)" style="width:80px;"></td>
+                    <td><input type="number" value="${row.desperdicio}" onchange="updateComputo(${row.id}, 'desperdicio', this.value)" style="width:60px;"></td>
+                    <td><input type="number" value="${row.precio}" onchange="updateComputo(${row.id}, 'precio', this.value)"></td>
+                    <td style="font-weight:600;">${formatter.format(totalRow)}</td>
+                    <td class="td-actions no-print">
+                        <button class="table-btn" onclick="consultarPrecioIA(${row.id}, '${row.descripcion}')">🔍</button>
+                        <button class="table-btn" onclick="deleteComputoRow(${row.id})">❌</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateComputo(id, f, v) {
+            const item = computosData.find(x => x.id === id);
+            if(item) { item[f] = (f==='cantidad' || f==='precio' || f==='desperdicio') ? parseFloat(v) || 0 : v; renderComputosTable(); saveData(); }
+        }
+
+        function addComputoRow() {
+            const nid = computosData.length > 0 ? Math.max(...computosData.map(o => o.id)) + 1 : 1;
+            computosData.push({ id: nid, codigo: "BM-" + nid, descripcion: "Insumo Obra", unidad: "m²", cantidad: 1, desperdicio: 5, precio: 0 });
+            renderComputosTable(); saveData();
+        }
+
+        function deleteComputoRow(id) {
+            computosData = computosData.filter(x => x.id !== id); renderComputosTable(); saveData();
+        }
+
+        async function consultarPrecioIA(id, materialName) {
+            const apiKey = document.getElementById('anthropic-key').value.trim();
+            showToast(`Analizando costo 2026 para '${materialName}'...`);
+            
+            if(!apiKey) {
+                setTimeout(() => {
+                    let mockPrice = 48000;
+                    if(materialName.toLowerCase().includes('concreto')) mockPrice = 530000;
+                    if(materialName.toLowerCase().includes('acero')) mockPrice = 6100;
+                    if(materialName.toLowerCase().includes('bloque')) mockPrice = 1900;
+                    const item = computosData.find(x => x.id === id);
+                    if(item) {
+                        item.precio = mockPrice; renderComputosTable(); recalculateAll();
+                        showToast(`[Simulación] Precio referencial: ${formatter.format(mockPrice)} COP.`);
+                    }
+                }, 1000);
+                return;
+            }
+
+            try {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'dangerously-allow-browser': 'true' },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514", max_tokens: 250,
+                        messages: [{ role: "user", content: `Dame el precio unitario en COP (año 2026) en Barranquilla para: "${materialName}". Responde estrictamente un JSON plano sin markdown: {"precio": 50000, "fuente": "Distribuidor"}` }]
+                    })
+                });
+                if(response.ok) {
+                    const resData = await response.json();
+                    const cleanedJson = JSON.parse(resData.content[0].text.trim());
+                    if(cleanedJson.precio) {
+                        const item = computosData.find(x => x.id === id);
+                        if(item) { item.precio = parseFloat(cleanedJson.precio); renderComputosTable(); recalculateAll(); showToast(`[IA] Actualizado.`); }
+                    }
+                }
+            } catch (e) { showToast("Error en la llamada de red."); }
+        }
+
+        function renderCapitulosTable() {
+            const tbody = document.querySelector('#table-capitulos tbody'); tbody.innerHTML = '';
+            let totalCD = capitulosData.reduce((acc, curr) => acc + curr.valor, 0);
+            
+            capitulosData.forEach((row) => {
+                const pct = totalCD > 0 ? (row.valor / totalCD) * 100 : 0;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><input type="text" value="${row.num}" onchange="updateCapitulo(${row.id}, 'num', this.value)" style="width:45px; text-align:center;"></td>
+                    <td><input type="text" value="${row.nombre}" onchange="updateCapitulo(${row.id}, 'nombre', this.value)"></td>
+                    <td><input type="number" value="${row.valor}" onchange="updateCapitulo(${row.id}, 'valor', this.value)"></td>
+                    <td style="text-align:center; color:var(--text-light);">${pct.toFixed(1)} %</td>
+                    <td class="td-actions no-print"><button class="table-btn" onclick="deleteCapituloRow(${row.id})">❌</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            const tTr = document.createElement('tr'); tTr.className = 'table-total-row';
+            tTr.innerHTML = `<td colspan="2" style="text-align:right;">TOTAL COSTOS DIRECTOS:</td><td colspan="3">${formatter.format(totalCD)}</td>`;
+            tbody.appendChild(tTr);
+        }
+
+        function updateCapitulo(id, f, v) {
+            const item = capitulosData.find(x => x.id === id);
+            if(item) { item[f] = f === 'valor' ? parseFloat(v) || 0 : v; recalculateAll(); saveData(); }
+        }
+
+        function addCapituloRow() {
+            const nid = capitulosData.length > 0 ? Math.max(...capitulosData.map(o => o.id)) + 1 : 1;
+            capitulosData.push({ id: nid, num: String(nid).padStart(2, '0'), nombre: "Nuevo Capítulo", valor: 0 });
+            recalculateAll(); saveData();
+        }
+
+        function deleteCapituloRow(id) {
+            capitulosData = capitulosData.filter(x => x.id !== id); recalculateAll(); saveData();
+        }
+
+        function renderAdminDetTable() {
+            const tbody = document.querySelector('#table-admin-det tbody'); tbody.innerHTML = '';
+            let total = 0;
+            adminDetData.forEach((row) => {
+                const sub = row.valorMes * row.meses; total += sub;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><input type="text" value="${row.rubro}" onchange="updateAdminDet(${row.id}, 'rubro', this.value)"></td>
+                    <td><input type="text" value="${row.descripcion}" onchange="updateAdminDet(${row.id}, 'descripcion', this.value)"></td>
+                    <td><input type="number" value="${row.valorMes}" onchange="updateAdminDet(${row.id}, 'valorMes', this.value)"></td>
+                    <td><input type="number" value="${row.meses}" onchange="updateAdminDet(${row.id}, 'meses', this.value)" style="width:60px;"></td>
+                    <td style="font-weight:600;">${formatter.format(sub)}</td>
+                    <td class="td-actions no-print"><button class="table-btn" onclick="deleteAdminDetRow(${row.id})">❌</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            const tTr = document.createElement('tr'); tTr.className = 'table-total-row';
+            tTr.innerHTML = `<td colspan="4" style="text-align:right;">TOTAL APOYO LOGÍSTICO (REF):</td><td colspan="2">${formatter.format(total)}</td>`;
+            tbody.appendChild(tTr);
+        }
+
+        function updateAdminDet(id, f, v) {
+            const item = adminDetData.find(x => x.id === id);
+            if(item) { item[f] = (f==='valorMes' || f==='meses') ? parseFloat(v) || 0 : v; renderAdminDetTable(); saveData(); }
+        }
+
+        function addAdminDetRow() {
+            const nid = adminDetData.length > 0 ? Math.max(...adminDetData.map(o => o.id)) + 1 : 1;
+            adminDetData.push({ id: nid, rubro: "Personal Técnico", descripcion: "Labores en terreno", valorMes: 0, meses: 10 });
+            renderAdminDetTable(); saveData();
+        }
+
+        function deleteAdminDetRow(id) {
+            adminDetData = adminDetData.filter(x => x.id !== id); renderAdminDetTable(); saveData();
+        }
+
+        // --- SISTEMA MATRICIAL DE RECALCULOS ---
+        function recalculateAll() {
+            const totalCostosDirectos = capitulosData.reduce((acc, curr) => acc + curr.valor, 0);
+            const pctA = parseFloat(document.getElementById('aiu-a-pct').value) || 0;
+            const pctI = parseFloat(document.getElementById('aiu-i-pct').value) || 0;
+            const pctU = parseFloat(document.getElementById('aiu-u-pct').value) || 0;
+            
+            const valA = totalCostosDirectos * (pctA / 100);
+            const valI = totalCostosDirectos * (pctI / 100);
+            const valU = totalCostosDirectos * (pctU / 100);
+            const valIvaU = valU * 0.19;
+            const totalIndirectos = valA + valI + valU + valIvaU;
+            const totalPresupuestoObra = totalCostosDirectos + totalIndirectos;
+            
+            document.getElementById('aiu-a-val').innerText = formatter.format(valA);
+            document.getElementById('aiu-i-val').innerText = formatter.format(valI);
+            document.getElementById('aiu-u-val').innerText = formatter.format(valU);
+            document.getElementById('aiu-iva-val').innerText = formatter.format(valIvaU);
+            
+            document.getElementById('card-cd').innerText = formatter.format(totalCostosDirectos);
+            document.getElementById('card-a').innerText = formatter.format(valA);
+            document.getElementById('card-i').innerText = formatter.format(valI);
+            document.getElementById('card-u-iva').innerText = formatter.format(valU + valIvaU);
+            document.getElementById('card-total-obra').innerText = formatter.format(totalPresupuestoObra);
+            
+            const tbodyResumen = document.querySelector('#table-resumen-proporciones tbody');
+            if(tbodyResumen) {
+                tbodyResumen.innerHTML = `
+                    <tr><td>Costos Directos Estructurales</td><td>${formatter.format(totalCostosDirectos)}</td><td>${totalPresupuestoObra > 0 ? ((totalCostosDirectos/totalPresupuestoObra)*100).toFixed(1) : 0}%</td></tr>
+                    <tr><td>Administración Operativa (A)</td><td>${formatter.format(valA)}</td><td>${totalPresupuestoObra > 0 ? ((valA/totalPresupuestoObra)*100).toFixed(1) : 0}%</td></tr>
+                    <tr><td>Imprevistos / Riesgos (I)</td><td>${formatter.format(valI)}</td><td>${totalPresupuestoObra > 0 ? ((valI/totalPresupuestoObra)*100).toFixed(1) : 0}%</td></tr>
+                    <tr><td>Utilidad (U)</td><td>${formatter.format(valU)}</td><td>${totalPresupuestoObra > 0 ? ((valU/totalPresupuestoObra)*100).toFixed(1) : 0}%</td></tr>
+                    <tr><td>IVA sobre Utilidad (19%)</td><td>${formatter.format(valIvaU)}</td><td>${totalPresupuestoObra > 0 ? ((valIvaU/totalPresupuestoObra)*100).toFixed(1) : 0}%</td></tr>
+                    <tr class="table-total-row"><td>PRESUPUESTO GENERAL DE OBRA</td><td>${formatter.format(totalPresupuestoObra)}</td><td>100%</td></tr>
+                `;
+            }
+
+            const areaConst = parseFloat(document.getElementById('p-area-const').value) || 0;
+            const containerArea = document.getElementById('indicadores-area-container');
+            if(containerArea) {
+                if(areaConst > 0) {
+                    containerArea.innerHTML = `
+                        <div style="background:var(--bg-beige-light); padding:15px; border-radius:6px; border-left:4px solid var(--primary);">
+                            <span style="font-size:11px; font-weight:bold; color:var(--text-light);">COSTO DIRECTO / M²</span>
+                            <div style="font-size:20px; font-weight:bold; color:var(--primary); font-family:'DM Serif Display';">${formatter.format(totalCostosDirectos / areaConst)}</div>
+                        </div>
+                        <div style="background:#ffffff; padding:15px; border-radius:6px; border-left:4px solid var(--accent); border:1px solid var(--border); border-left-width:4px;">
+                            <span style="font-size:11px; font-weight:bold; color:var(--text-light);">COSTO COMERCIAL / M²</span>
+                            <div style="font-size:20px; font-weight:bold; color:var(--accent-hover); font-family:'DM Serif Display';">${formatter.format(totalPresupuestoObra / areaConst)}</div>
+                        </div>
+                    `;
+                } else {
+                    containerArea.innerHTML = `<div style="text-align:center; color:var(--text-light); font-size:13px;">Ingrese el área m² para procesar indicadores métricos.</div>`;
+                }
+            }
+        }
+
+        // --- MÓDULO GRÁFICO (CHART.JS) ---
+        function renderCharts() {
+            const totalCostosDirectos = capitulosData.reduce((acc, curr) => acc + curr.valor, 0);
+            const valA = totalCostosDirectos * ((parseFloat(document.getElementById('aiu-a-pct').value) || 0) / 100);
+            const valI = totalCostosDirectos * ((parseFloat(document.getElementById('aiu-i-pct').value) || 0) / 100);
+            const valU = totalCostosDirectos * ((parseFloat(document.getElementById('aiu-u-pct').value) || 0) / 100);
+            const valIvaU = valU * 0.19;
+
+            if(chart1) chart1.destroy(); if(chart2) chart2.destroy(); if(chart3) chart3.destroy(); if(chart4) chart4.destroy();
+
+            chart1 = new Chart(document.getElementById('chart-capitulos').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: capitulosData.map(c => `Cap ${c.num}`),
+                    datasets: [{ data: capitulosData.map(c => c.valor), backgroundColor: ['#2b2927', '#bfa181', '#706b64', '#dfdacb', '#ebdcc9', '#8c3f3f', '#a38566', '#423e3b'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            chart2 = new Chart(document.getElementById('chart-composicion').getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: ['Costo Directo', 'Costos Indirectos (AIU + IVA)'],
+                    datasets: [{ data: [totalCostosDirectos, (valA+valI+valU+valIvaU)], backgroundColor: ['#2b2927', '#bfa181'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            chart3 = new Chart(document.getElementById('chart-aiu').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Adm.', 'Imprevistos', 'Utilidad', 'IVA s/ U'],
+                    datasets: [{ data: [valA, valI, valU, valIvaU], backgroundColor: ['#423e3b', '#8c3f3f', '#bfa181', '#706b64'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            const meses = parseInt(document.getElementById('c-duracion').value) || 10;
+            const totalGeneral = totalCostosDirectos + valA + valI + valU + valIvaU;
+            let labels = []; let acumData = []; let sum = 0;
+            for(let i=1; i<=meses; i++) {
+                labels.push(`Mes ${i}`);
+                let t = (i - 0.5) / meses;
+                let step = Math.exp(-Math.pow(t - 0.5, 2) / 0.12);
+                acumData.push(step);
+            }
+            const totalSteps = acumData.reduce((a,b)=>a+b,0);
+            let currentAccum = 0;
+            let axisY = acumData.map(v => {
+                currentAccum += (v / totalSteps) * totalGeneral;
+                return currentAccum;
+            });
+
+            chart4 = new Chart(document.getElementById('chart-curvas').getContext('2d'), {
+                type: 'line',
+                data: { labels: labels, datasets: [{ label: 'Plan de Inversión (Curva S)', data: axisY, borderColor: '#bfa181', backgroundColor: 'rgba(191, 161, 129, 0.1)', fill: true, tension: 0.3 }] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        // --- MÓDULO CRONOGRAMA ---
+        function renderCronograma() {
+            const meses = parseInt(document.getElementById('c-duracion').value) || 10;
+            const totalCostosDirectos = capitulosData.reduce((acc, curr) => acc + curr.valor, 0);
+            const totalGeneral = totalCostosDirectos * (1 + (parseFloat(document.getElementById('aiu-a-pct').value) + parseFloat(document.getElementById('aiu-i-pct').value) + parseFloat(document.getElementById('aiu-u-pct').value) + (parseFloat(document.getElementById('aiu-u-pct').value)*0.19)) / 100);
+
+            const ganttTable = document.getElementById('gantt-table-view'); ganttTable.innerHTML = '';
+            let hRow = '<tr><th style="background:var(--primary); color:white;">Capítulo / Mes</th>';
+            for(let i=1; i<=meses; i++) { hRow += `<th style="background:var(--primary); color:white; text-align:center;">M${i}</th>`; }
+            ganttTable.innerHTML += hRow + '</tr>';
+
+            capitulosData.filter(c => c.valor > 0).forEach((cap, idx, arr) => {
+                let tr = `<tr><td style="font-size:12px; font-weight:bold;">${cap.num} - ${cap.nombre}</td>`;
+                let d = Math.max(1, Math.ceil(meses * 0.4));
+                let start = Math.min(meses - d, Math.floor((idx / arr.length) * (meses * 0.7)));
+                let end = start + d;
+                for(let m=0; m<meses; m++) {
+                    if(m >= start && m < end) tr += `<td><div style="height:18px; background:var(--accent); border-radius:3px;"></div></td>`;
+                    else tr += '<td></td>';
+                }
+                ganttTable.innerHTML += tr + '</tr>';
+            });
+
+            const flujoTable = document.getElementById('table-flujo-caja'); flujoTable.innerHTML = '';
+            let fHead = '<tr><th>Indicadores Financieros</th>';
+            for(let i=1; i<=meses; i++) { fHead += `<th>Mes ${i}</th>`; }
+            flujoTable.innerHTML += fHead + '</tr>';
+
+            let steps = [];
+            for(let i=1; i<=meses; i++) { steps.push(Math.exp(-Math.pow(((i-0.5)/meses) - 0.5, 2) / 0.12)); }
+            const tSteps = steps.reduce((a,b)=>a+b,0);
+
+            let r1 = '<tr><td><strong>Flujo Mensual</strong></td>';
+            let r2 = '<tr><td><strong>Acumulado Progresivo</strong></td>';
+            let acc = 0;
+            steps.forEach(s => {
+                let mVal = (s / tSteps) * totalGeneral; acc += mVal;
+                r1 += `<td>${formatter.format(mVal)}</td>`;
+                r2 += `<td>${formatter.format(acc)}</td>`;
+            });
+            flujoTable.innerHTML += r1 + '</tr>' + r2 + '</tr>';
+        }
+
+        // --- GENERACIÓN DEL INFORME EJECUTIVO ---
+        function buildReport() {
+            const meta = {
+                nombre: document.getElementById('p-nombre').value, propietario: document.getElementById('p-propietario').value,
+                presupuestador: document.getElementById('p-presupuestador').value, matricula: document.getElementById('p-matricula').value,
+                direccion: document.getElementById('p-direccion').value, barrio: document.getElementById('p-barrio').value,
+                fecha: document.getElementById('p-fecha').value, area: document.getElementById('p-area-const').value,
+                sistema: document.getElementById('p-sistema').value, descripcion: document.getElementById('p-descripcion').value
+            };
+
+            const totalCD = capitulosData.reduce((acc, curr) => acc + curr.valor, 0);
+            const valA = totalCD * ((parseFloat(document.getElementById('aiu-a-pct').value)||0)/100);
+            const valI = totalCD * ((parseFloat(document.getElementById('aiu-i-pct').value)||0)/100);
+            const valU = totalCD * ((parseFloat(document.getElementById('aiu-u-pct').value)||0)/100);
+            const valIvaU = valU * 0.19;
+            const totalGeneral = totalCD + valA + valI + valU + valIvaU;
+
+            let html = `
+                <div class="report-header">
+                    <h2 style="font-size:24px; text-transform:uppercase; text-align:center;">Informe Técnico de Presupuesto</h2>
+                    <p style="text-align:center; color:var(--text-light);">Estudio de Ingeniería de Costos — BM STUDIO</p>
+                </div>
+                <div class="report-grid-meta" style="margin-top:20px;">
+                    <div><strong>Proyecto:</strong> ${meta.nombre}</div>
+                    <div><strong>Propietario:</strong> ${meta.propietario}</div>
+                    <div><strong>Ubicación:</strong> ${meta.direccion} (${meta.barrio})</div>
+                    <div><strong>Área Construida:</strong> ${meta.area} m²</div>
+                    <div><strong>Presupuestador:</strong> ${meta.presupuestador} (M.P. ${meta.matricula})</div>
+                    <div><strong>Fecha Emisión:</strong> ${meta.fecha}</div>
+                </div>
+                <p style="font-size:12px; margin:20px 0; font-style:italic; color:var(--text-light);"><strong>Descripción:</strong> ${meta.descripcion}</p>
+                
+                <h3>Estructura de Costos Directos</h3>
+                <table>
+                    <thead><tr><th>N°</th><th>Capítulo</th><th>Valor Consolidado</th></tr></thead>
+                    <tbody>
+            `;
+            capitulosData.forEach(c => {
+                html += `<tr><td>${c.num}</td><td>${c.nombre}</td><td>${formatter.format(c.valor)}</td></tr>`;
+            });
+            html += `
+                    <tr class="table-total-row"><td>-</td><td>TOTAL DIRECTOS</td><td>${formatter.format(totalCD)}</td></tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin-top:25px;">Estructura de Indirectos (AIU)</h3>
+                <table>
+                    <tr><td>Administración Operativa</td><td>${formatter.format(valA)}</td></tr>
+                    <tr><td>Imprevistos y Mitigación de Riesgos</td><td>${formatter.format(valI)}</td></tr>
+                    <tr><td>Utilidad Constructor</td><td>${formatter.format(valU)}</td></tr>
+                    <tr><td>IVA Legal sobre Utilidad (19%)</td><td>${formatter.format(valIvaU)}</td></tr>
+                    <tr class="table-total-row"><td>VALOR TOTAL DEL CONTRATO DE OBRA</td><td>${formatter.format(totalGeneral)}</td></tr>
+                </table>
+
+                <div class="report-total-box" style="margin-top:30px;">
+                    <strong>PRESUPUESTO CONSOLIDADO FINAL (DIRECTOS + INDIRECTOS)</strong>
+                    <div style="font-size:28px; font-weight:bold; color:var(--primary); font-family:'DM Serif Display';">${formatter.format(totalGeneral)} COP</div>
+                </div>
+                <div class="report-footer" style="margin-top:40px;">
+                    <div>Responsable Técnico: _________________________<br><strong>${meta.presupuestador}</strong></div>
+                    <div style="text-align:right;">BM STUDIO © 2026<br>Contacto Instagram: @bm_studios360</div>
+                </div>
+            `;
+            document.getElementById('report-preview').innerHTML = html;
+            showToast("Vista previa técnica generada.");
+        }
+    </script>
+</body>
+</html>
